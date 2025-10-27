@@ -13,41 +13,82 @@ const AlgeriaMap = ({
 }) => {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMapLoading, setIsMapLoading] = useState(false);
+
+  // useEffect(() => {
+  //   const checkSvgLoaded = () => {
+  //     try {
+  //       const svg = document.querySelector(
+  //         "#map #map_inner svg"
+  //       ) as SVGSVGElement;
+  //       if (svg && window.simplemaps_countrymap?.load) {
+  //         return true;
+  //       }
+  //       return false;
+  //     } catch (err) {
+  //       setError("Failed to load map resources");
+  //       return false;
+  //     }
+  //   };
+  //
+  //   const interval = setInterval(() => {
+  //     if (checkSvgLoaded()) {
+  //       setIsLoading(false);
+  //       clearInterval(interval);
+  //     }
+  //   }, 200);
+  //
+  //   return () => clearInterval(interval);
+  // }, []);
 
   useEffect(() => {
-    const checkSvgLoaded = () => {
-      try {
-        const svg = document.querySelector(
-          "#map #map_inner svg"
-        ) as SVGSVGElement;
-        if (svg && window.simplemaps_countrymap?.load) {
-          return true;
-        }
-        return false;
-      } catch (err) {
-        setError("Failed to load map resources");
-        return false;
-      }
-    };
-
-    const interval = setInterval(() => {
-      if (checkSvgLoaded()) {
+    var id = setInterval(function () {
+      if (window.mapdata) {
+        clearInterval(id);
         setIsLoading(false);
-        clearInterval(interval);
       }
-    }, 200);
+    }, 2000);
 
-    return () => clearInterval(interval);
+    // if (!isLoading) {
+    //   const svg = document.querySelector(
+    //     "#map #map_inner svg"
+    //   ) as SVGSVGElement;
+    //   if (!svg) return;
+    //
+    //   const points = svg.querySelectorAll("circle.sm_location");
+    //
+    //   points.forEach((point) => {
+    //     const classList = point.getAttribute("class") || "";
+    //     const match = classList.match(/sm_location_(\d+)/);
+    //     if (!match) return;
+    //
+    //     const id = Number(match[1]);
+    //     const location = locations[id];
+    //     if (!location) return;
+    //     point.addEventListener("click", () => handlePositionClick(id));
+    //   });
+    // }
+    return () => {
+      clearInterval(id);
+    };
   }, []);
 
   useEffect(() => {
-    if (!isLoading) {
-      const svg = document.querySelector(
-        "#map #map_inner svg"
-      ) as SVGSVGElement;
+    if (!isMapLoading) return;
+
+    const container = document.querySelector("#map");
+    console.log(container);
+    if (!container) return;
+
+    const observer = new MutationObserver(() => {
+      const svg = container.querySelector("#map_inner svg");
       if (!svg) return;
 
       const points = svg.querySelectorAll("circle.sm_location");
+      if (points.length === 0) return;
+
+      console.log("✅ Circles loaded:", points.length);
+      observer.disconnect(); // Done observing
 
       points.forEach((point) => {
         const classList = point.getAttribute("class") || "";
@@ -57,11 +98,18 @@ const AlgeriaMap = ({
         const id = Number(match[1]);
         const location = locations[id];
         if (!location) return;
+
         point.addEventListener("click", () => handlePositionClick(id));
       });
-    }
-  }, [isLoading, locations]);
+    });
 
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => observer.disconnect();
+  }, [isMapLoading]);
   if (error) {
     return (
       <div className="error-message">
@@ -100,15 +148,24 @@ const AlgeriaMap = ({
         }}
         onError={() => setError("Failed to load map data")}
       />
-      <Script
-        src="/scripts/countrymap.js"
-        strategy="lazyOnload"
-        onError={() => setError("Failed to load country map")}
-      />
-      {isLoading && (
+      {/* <Script */}
+      {/*   src="/scripts/countrymap.js" */}
+      {/*   strategy="lazyOnload" */}
+      {/*   onError={() => setError("Failed to load country map")} */}
+      {/* /> */}
+      {isLoading ? (
         <div className="absolute top-1/2 left-1/2 translate-y-1/2 -translate-x-1/2">
           <Spinner />
         </div>
+      ) : (
+        <Script
+          src="/scripts/countrymap.js"
+          strategy="lazyOnload"
+          onError={() => setError("Failed to load country map")}
+          onLoad={() => {
+            setIsMapLoading(true);
+          }}
+        />
       )}
 
       <div id="map"></div>

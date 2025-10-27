@@ -1,32 +1,3 @@
-/**
- * Copyright 2010-2025 Simplemaps.com
- * html5countrymapv4.504 - trial version
- * Use pursuant to license agreement at https://simplemaps.com/license
- *
- * @format
- */
-
-/* shifty - v1.5.3 - http://jeremyckahn.github.io/shifty, embedded within map logic*/
-// let elementCounter = {};
-
-// function generateUniqueClass(type) {
-//   if (!elementCounter[type]) {
-//     elementCounter[type] = 1;
-//   } else {
-//     elementCounter[type]++;
-//   }
-
-//   // Shared class for all elements of this type
-//   const sharedClass = `type-${type}`;
-//   // Unique class for this particular instance
-//   const uniqueClass = `${type}-${elementCounter[type]}`;
-
-//   return {
-//     sharedClass, // e.g., 'type-location'
-//     uniqueClass, // e.g., 'location-3'
-//   };
-// }
-
 function createPosition(x, y, width, height) {
   return {
     x,
